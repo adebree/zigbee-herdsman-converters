@@ -575,6 +575,28 @@ describe("toZigbee converters", () => {
             expect(device.endpoints[0].command).toHaveBeenCalledTimes(4);
             expect(device.endpoints[0].command).toHaveBeenNthCalledWith(4, "genOnOff", "off", {}, {});
         });
+
+        test("Brightness without state on device having moveToLevelWithOnOffDisable=true keeps the current state", async () => {
+            const device = mockDevice({modelID: "CK-BL702-AL-01(7009_Z102LG03-1)", endpoints: [{ID: 1, meta: {onLevelSupported: false}}]});
+            const mapped = await zhc.findByDevice(device);
+            let meta: Tz.Meta = {state: {}, device, message: {}, mapped, options: {}, endpoint_name: null, publish: null};
+
+            meta = {...meta, message: {brightness: 100}, state: {state: "OFF"}};
+            await zhc.toZigbee.light_onoff_brightness.convertSet(device.endpoints[0], "brightness", 100, meta);
+            expect(device.endpoints[0].command).toHaveBeenCalledTimes(1);
+            expect(device.endpoints[0].command).toHaveBeenNthCalledWith(1, "genOnOff", "off", {}, {});
+
+            meta = {...meta, message: {brightness: 100}, state: {state: "ON"}};
+            await zhc.toZigbee.light_onoff_brightness.convertSet(device.endpoints[0], "brightness", 100, meta);
+            expect(device.endpoints[0].command).toHaveBeenCalledTimes(2);
+            expect(device.endpoints[0].command).toHaveBeenNthCalledWith(
+                2,
+                "genLevelCtrl",
+                "moveToLevel",
+                {level: 100, optionsMask: 0, optionsOverride: 0, transtime: 0},
+                {},
+            );
+        });
     });
 
     describe("light_color", () => {

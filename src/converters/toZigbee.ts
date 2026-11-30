@@ -1292,7 +1292,8 @@ export const light_onoff_brightness: Tz.Converter = {
             if (moveToLevelWithOnOffDisable) {
                 // Although in some cases it can be usefull to use explicit on and off and moveToLevel. In these casese
                 // we just ignore the brightness value and set the state to the current device state.
-                state = (meta.state.state as string).toLowerCase();
+                // Also write to `meta.message.state` in case we delegate to the `on_off` converter.
+                state = meta.message.state = (meta.state.state as string).toLowerCase();
             } else {
                 // Also write to `meta.message.state` in case we delegate to the `on_off` converter.
                 state = meta.message.state = brightness === 0 ? "off" : "on";
